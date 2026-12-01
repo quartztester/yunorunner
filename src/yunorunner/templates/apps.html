@@ -41,7 +41,7 @@
 <% endblock %>
 
 <% block javascript %>
-<script>
+<script type="module">
     (function() {
         var app = new Vue({
             el: '#apps',
@@ -77,7 +77,7 @@
             }
         })
 
-        ws = new ReconnectingWebSocket(websocketPrefix() + '://' + document.domain + ':' + location.port + websocketRelativePath('<{ path }>') + '/apps-ws');
+        const ws = new ReconnectingWebSocket(websocketPrefix() + '://' + document.domain + ':' + location.port + websocketRelativePath('<{ path }>') + '/apps-ws');
 
         ws.onmessage = function (event) {
             var message = JSON.parse(event.data);

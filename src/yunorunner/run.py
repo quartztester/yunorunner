@@ -105,6 +105,13 @@ api_logger = logging.getLogger("api")
 sanic_app = Sanic("YunoRunner", dumps=my_json_dumps)
 sanic_app.static("/static", YUNORUNNER_SRCDIR / "static")
 
+
+@sanic_app.on_response
+async def cache_static_assets(request: Request, response: HTTPResponse) -> None:
+    if request.path.startswith("/static"):
+        response.headers["Cache-Control"] = "public, max-age=3600"
+
+
 loader = FileSystemLoader(YUNORUNNER_SRCDIR / "templates", encoding="utf8")
 jinja = SanicJinja2(sanic_app, loader=loader)
 

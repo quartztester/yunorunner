@@ -49,7 +49,7 @@
 <% endblock %>
 
 <% block javascript %>
-<script>
+<script type="module">
     (function() {
         var app = new Vue({
             el: '#job',
@@ -63,10 +63,10 @@
                     return new Date(timestamp * 1000).toLocaleString()
                 },
                 cancelJob: function() {
-                    $.post("<{ relative_path_to_root }>api/job/" + this.job.id + "/stop")
+                    fetch("<{ relative_path_to_root }>api/job/" + this.job.id + "/stop", { method: "POST" })
                 },
                 restartJob: function() {
-                    $.post("<{ relative_path_to_root }>api/job/" + this.job.id + "/restart")
+                    fetch("<{ relative_path_to_root }>api/job/" + this.job.id + "/restart", { method: "POST" })
                 }
             },
             computed: {
@@ -81,7 +81,7 @@
             }
         })
 
-        ws = new ReconnectingWebSocket(websocketPrefix() + '://' + document.domain + ':' + location.port + websocketRelativePath('<{ path }>') + '/job-ws/<{ job.id }>');
+        const ws = new ReconnectingWebSocket(websocketPrefix() + '://' + document.domain + ':' + location.port + websocketRelativePath('<{ path }>') + '/job-ws/<{ job.id }>');
 
         ws.onmessage = function (event) {
             var message = JSON.parse(event.data);
@@ -101,15 +101,15 @@
                 Vue.set(app.job, "state", "deleted");
             }
 
-            if ($("#auto_scroll")[0].checked === true)
+            if (document.getElementById("auto_scroll").checked === true)
             {
-                var elem = $(".consoleOutput")[0];
+                var elem = document.querySelector(".consoleOutput");
                 elem.scrollTop = elem.scrollHeight;
             }
         };
     })()
 </script>
-<script>
+<script type="module">
     // Thanks to https://tech-wiki.online/fr/clipboard-api.html
     document.querySelector('#badge').addEventListener('click', async event => {
         if (!navigator.clipboard) {
